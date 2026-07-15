@@ -1,0 +1,25 @@
+version: '3.8'
+
+services:
+  postgres_quant:
+    image: postgres:15-alpine
+    container_name: postgres_quant_db
+    restart: always
+    environment:
+      POSTGRES_USER: ${DB_USER:-quant_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-quant_secure_pass_2026}
+      POSTGRES_DB: ${DB_NAME:-quant_research}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - quant_network
+
+volumes:
+  postgres_data:
+    driver: local
+
+networks:
+  quant_network:
+    driver: bridge
