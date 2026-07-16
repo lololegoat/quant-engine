@@ -110,7 +110,7 @@ class SECEdgarCollector:
 if __name__ == "__main__":
     async def main():
         # Renseigne ici ton adresse professionnelle / personnelle de contact pour te déclarer auprès de la SEC
-        user_email = "lorys@quantfund-infrastructure.dev"
+        user_email = "loryssirot@gmail.com"
         collector = SECEdgarCollector(user_agent_email=user_email)
         
         # Test 1 : Récupération d'un CIK
