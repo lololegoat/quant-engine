@@ -12,15 +12,16 @@ from typing import Any, Dict, List, Optional
 import pyarrow as pa
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-
 # -----------------------------------------------------------------------------
 # STRUCTURES DE CONTEXTE ET D'UNITÉ XBRL
 # -----------------------------------------------------------------------------
+
 
 class XBRLContext(BaseModel):
     """
     Représente le contexte structurel et temporel d'un fait XBRL (<xbrli:context>).
     """
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     context_id: str = Field(
@@ -63,20 +64,31 @@ class XBRLUnit(BaseModel):
     """
     Représente l'unité de mesure associée à un fait numérique (<xbrli:unit>).
     """
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    unit_id: str = Field(..., min_length=1, description="Identifiant unique de l'unité (ex: 'usd', 'shares').")
-    measure: str = Field(..., min_length=1, description="Mesure canonique (ex: 'iso4217:USD', 'xbrli:shares').")
+    unit_id: str = Field(
+        ...,
+        min_length=1,
+        description="Identifiant unique de l'unité (ex: 'usd', 'shares').",
+    )
+    measure: str = Field(
+        ...,
+        min_length=1,
+        description="Mesure canonique (ex: 'iso4217:USD', 'xbrli:shares').",
+    )
 
 
 # -----------------------------------------------------------------------------
 # FAITS ET INSTANCES XBRL
 # -----------------------------------------------------------------------------
 
+
 class XBRLFact(BaseModel):
     """
     Représente un fait comptable unitaire extrait d'une déclaration SEC EDGAR.
     """
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     concept: str = Field(
@@ -111,14 +123,16 @@ class XBRLFact(BaseModel):
         """
         Retourne le schéma PyArrow pour la vectorisation des faits comptables.
         """
-        return pa.schema([
-            ("concept", pa.string()),
-            ("value", pa.string()),
-            ("numeric_value", pa.float64()),
-            ("decimals", pa.int32()),
-            ("context_ref", pa.string()),
-            ("unit_ref", pa.string()),
-        ])
+        return pa.schema(
+            [
+                ("concept", pa.string()),
+                ("value", pa.string()),
+                ("numeric_value", pa.float64()),
+                ("decimals", pa.int32()),
+                ("context_ref", pa.string()),
+                ("unit_ref", pa.string()),
+            ]
+        )
 
     def to_arrow_dictionary(self) -> Dict[str, Any]:
         """Convertit l'instance en un dictionnaire directement consommable par PyArrow Table."""
@@ -136,13 +150,24 @@ class XBRLInstance(BaseModel):
     """
     Représentation complète d'un document XBRL analysé (Conteneur d'instance).
     """
+
     model_config = ConfigDict(frozen=True, extra="forbid")
 
-    cik: str = Field(..., min_length=10, max_length=10, description="CIK de l'entité déclarante.")
-    taxonomy: str = Field(..., description="Taxonomie principale utilisée (ex: 'us-gaap', 'ifrs-full').")
-    contexts: Dict[str, XBRLContext] = Field(..., description="Mappage des identifiants vers leurs contextes.")
-    units: Dict[str, XBRLUnit] = Field(..., description="Mappage des identifiants vers leurs unités.")
-    facts: List[XBRLFact] = Field(..., description="Liste exhaustive des faits comptables extraits.")
+    cik: str = Field(
+        ..., min_length=10, max_length=10, description="CIK de l'entité déclarante."
+    )
+    taxonomy: str = Field(
+        ..., description="Taxonomie principale utilisée (ex: 'us-gaap', 'ifrs-full')."
+    )
+    contexts: Dict[str, XBRLContext] = Field(
+        ..., description="Mappage des identifiants vers leurs contextes."
+    )
+    units: Dict[str, XBRLUnit] = Field(
+        ..., description="Mappage des identifiants vers leurs unités."
+    )
+    facts: List[XBRLFact] = Field(
+        ..., description="Liste exhaustive des faits comptables extraits."
+    )
 
     @field_validator("cik")
     @classmethod
