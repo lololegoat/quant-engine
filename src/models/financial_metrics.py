@@ -11,8 +11,8 @@ ne manipulent QUE cette classe.
 Auteur : ChatGPT Quant Engine V3
 """
 
-from dataclasses import dataclass, field, fields, asdict
-from typing import Dict, Any
+from dataclasses import asdict, dataclass, field, fields
+from typing import Any
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,7 +35,7 @@ class FinancialMetrics:
 
     gross_profit: float = 0.0
 
-    operating_income: float = 0.0      # EBIT
+    operating_income: float = 0.0  # EBIT
 
     net_income: float = 0.0
 
@@ -91,7 +91,7 @@ class FinancialMetrics:
     # Extra
     ####################################################
 
-    additional_data: Dict[str, Any] = field(default_factory=dict)
+    additional_data: dict[str, Any] = field(default_factory=dict)
 
     ####################################################
     # Helpers
@@ -104,10 +104,8 @@ class FinancialMetrics:
         """
 
         return max(
-            self.total_assets
-            - self.current_liabilities
-            - self.cash_and_equivalents,
-            1.0
+            self.total_assets - self.current_liabilities - self.cash_and_equivalents,
+            1.0,
         )
 
     @property
@@ -134,16 +132,12 @@ class FinancialMetrics:
         return asdict(self)
 
     @classmethod
-    def from_dict(cls, raw: Dict[str, Any]):
+    def from_dict(cls, raw: dict[str, Any]):
 
         aliases = {
-
             "shares_outstanding_xbrl": "shares_outstanding",
-
             "capital_expenditures_xbrl": "capital_expenditures",
-
             "capex": "capital_expenditures",
-
         }
 
         cleaned = {}

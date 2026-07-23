@@ -6,7 +6,9 @@ Il elimine le look-ahead bias et l'overlap bias induits par des labels
 s'etendant sur plusieurs pas de temps (ex: Triple Barrier Method).
 """
 
-from typing import Any, Generator, Sequence
+from collections.abc import Generator, Sequence
+from typing import Any
+
 import numpy as np
 import pandas as pd
 from pydantic import BaseModel, ConfigDict, Field
@@ -60,7 +62,9 @@ class PurgedGroupTimeSeriesSplit(BaseCrossValidator):
             if not isinstance(samples_info_sets, pd.Series):
                 raise TypeError("samples_info_sets doit etre une pd.Series Pandas.")
             if not isinstance(samples_info_sets.index, pd.DatetimeIndex):
-                raise TypeError("L'index de samples_info_sets doit etre un DatetimeIndex.")
+                raise TypeError(
+                    "L'index de samples_info_sets doit etre un DatetimeIndex."
+                )
         self.samples_info_sets = samples_info_sets
 
     def get_n_splits(
@@ -96,10 +100,14 @@ class PurgedGroupTimeSeriesSplit(BaseCrossValidator):
             if self.samples_info_sets is not None:
                 time_index = self.samples_info_sets.index
             else:
-                time_index = pd.date_range(start="2000-01-01", periods=len(indices), freq="D")
+                time_index = pd.date_range(
+                    start="2000-01-01", periods=len(indices), freq="D"
+                )
 
         if not isinstance(time_index, pd.DatetimeIndex):
-            raise ValueError("Les donnees doivent posseder un DatetimeIndex pour effectuer la purge.")
+            raise ValueError(
+                "Les donnees doivent posseder un DatetimeIndex pour effectuer la purge."
+            )
 
         if self.samples_info_sets is None:
             info_sets = pd.Series(time_index, index=time_index)

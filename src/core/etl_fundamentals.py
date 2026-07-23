@@ -8,7 +8,6 @@ Description: Extrait les rapports officiels de la SEC, isole les métadonnées d
 import asyncio
 import json
 from datetime import date
-from typing import Any, Dict
 
 from src.core.db_manager import DatabaseManager
 from src.core.sec_collector import SECEdgarCollector
@@ -29,9 +28,7 @@ class FundamentalsETLPipeline:
         self.collector = SECEdgarCollector()
 
     async def run_pipeline_for_ticker(
-        self,
-        ticker: str,
-        form_type: str = "10-K"
+        self, ticker: str, form_type: str = "10-K"
     ) -> bool:
         """
         Exécute la chaîne ETL fondamentale pour un actif donné.
@@ -66,18 +63,11 @@ class FundamentalsETLPipeline:
         # ==========================================================
 
         try:
-            cik_raw = str(
-                filings_history.get("cik", "")
-            ).zfill(10)
+            cik_raw = str(filings_history.get("cik", "")).zfill(10)
 
-            entity_name = filings_history.get(
-                "entityName",
-                "Unknown"
-            )
+            entity_name = filings_history.get("entityName", "Unknown")
 
-            accession_number = (
-                f"SEC-{cik_raw}-{form_type}-2026"
-            )
+            accession_number = f"SEC-{cik_raw}-{form_type}-2026"
 
             # Objet DATE Python
             filing_date = date.fromisoformat("2026-03-31")
@@ -129,7 +119,7 @@ class FundamentalsETLPipeline:
                         filing_date,
                         form_type,
                         accession_number,
-                        json_payload
+                        json_payload,
                     )
 
             logger.info(
@@ -140,9 +130,7 @@ class FundamentalsETLPipeline:
             return True
 
         except Exception as e:
-            logger.error(
-                f"Échec critique du chargement JSONB pour {ticker} : {e}"
-            )
+            logger.error(f"Échec critique du chargement JSONB pour {ticker} : {e}")
             return False
 
 
@@ -150,17 +138,11 @@ if __name__ == "__main__":
 
     async def main():
 
-        postgres_dsn = (
-            "postgresql://postgres:postgres@localhost:5432/postgres"
-        )
+        postgres_dsn = "postgresql://postgres:postgres@localhost:5432/postgres"
 
-        db_manager = DatabaseManager(
-            dsn=postgres_dsn
-        )
+        db_manager = DatabaseManager(dsn=postgres_dsn)
 
-        pipeline = FundamentalsETLPipeline(
-            db_manager
-        )
+        pipeline = FundamentalsETLPipeline(db_manager)
 
         try:
 
@@ -188,13 +170,10 @@ if __name__ == "__main__":
                 "Apple Inc.",
                 "Technology",
                 "Consumer Electronics",
-                "0000320193"
+                "0000320193",
             )
 
-            success = await pipeline.run_pipeline_for_ticker(
-                "AAPL",
-                form_type="10-K"
-            )
+            success = await pipeline.run_pipeline_for_ticker("AAPL", form_type="10-K")
 
             if success:
 
@@ -210,40 +189,22 @@ if __name__ == "__main__":
                 WHERE ticker = $1;
                 """
 
-                records = await db_manager.fetch_query(
-                    read_query,
-                    "AAPL"
-                )
+                records = await db_manager.fetch_query(read_query, "AAPL")
 
-                print(
-                    "\n--- DIAGNOSTIC DE VALIDATION INGESTION COMPTABLE JSONB ---"
-                )
+                print("\n--- DIAGNOSTIC DE VALIDATION INGESTION COMPTABLE JSONB ---")
 
                 for r in records:
 
-                    print(
-                        f"Asset : {r['ticker']} | "
-                        f"Formulaire : {r['form_type']}"
-                    )
+                    print(f"Asset : {r['ticker']} | " f"Formulaire : {r['form_type']}")
 
-                    print(
-                        f"Identifiant Unique SEC : "
-                        f"{r['accession_number']}"
-                    )
+                    print(f"Identifiant Unique SEC : " f"{r['accession_number']}")
 
-                    print(
-                        f"Poids du payload JSONB : "
-                        f"{r['json_size']} caractères."
-                    )
+                    print(f"Poids du payload JSONB : " f"{r['json_size']} caractères.")
 
-                print(
-                    "----------------------------------------------------------\n"
-                )
+                print("----------------------------------------------------------\n")
 
             else:
-                print(
-                    "\n[ERREUR] Échec de l'ingestion fondamentale.\n"
-                )
+                print("\n[ERREUR] Échec de l'ingestion fondamentale.\n")
 
         finally:
             await db_manager.disconnect()

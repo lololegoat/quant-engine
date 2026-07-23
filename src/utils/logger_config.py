@@ -5,11 +5,14 @@ Description: Initialise des gestionnaires de flux (console) et de fichiers rotat
              pour s'assurer qu'aucun journal de production ne sature le disque dur.
 """
 
-import os
 import logging
+import os
 from logging.handlers import RotatingFileHandler
 
-def setup_global_logging(log_dir: str = "logs", log_filename: str = "quant_infra.log") -> logging.Logger:
+
+def setup_global_logging(
+    log_dir: str = "logs", log_filename: str = "quant_infra.log"
+) -> logging.Logger:
     """
     Configure un système de logging robuste avec sortie double : Console (INFO+) et Fichier Rotatif (DEBUG+).
     """
@@ -17,11 +20,11 @@ def setup_global_logging(log_dir: str = "logs", log_filename: str = "quant_infra
         os.makedirs(log_dir)
 
     log_path = os.path.join(log_dir, log_filename)
-    
+
     # Récupération du logger racine de notre infrastructure
     logger = logging.getLogger("QuantInfra")
     logger.setLevel(logging.DEBUG)  # Niveau de capture global
-    
+
     # Évite d'ajouter plusieurs handlers si la fonction est appelée plusieurs fois
     if logger.handlers:
         return logger
@@ -31,7 +34,7 @@ def setup_global_logging(log_dir: str = "logs", log_filename: str = "quant_infra
     console_handler.setLevel(logging.INFO)
     console_formatter = logging.Formatter(
         "%(asctime)s [%(levelname)s] (%(name)s) - %(message)s",
-        datefmt="%Y-%m-%d %H:%M:%S"
+        datefmt="%Y-%m-%d %H:%M:%S",
     )
     console_handler.setFormatter(console_formatter)
     logger.addHandler(console_handler)

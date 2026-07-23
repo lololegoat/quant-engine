@@ -6,13 +6,14 @@ Description: Gère le cycle de vie de la base de données du fonds (connexion,
 """
 
 import asyncio
-import logging
-from typing import Optional
+
 import asyncpg
+
 from src.utils.logger_config import setup_global_logging
 
 # Initialisation du logger
 logger = setup_global_logging()
+
 
 class DatabaseManager:
     """
@@ -25,7 +26,7 @@ class DatabaseManager:
         Exemple de DSN : "postgresql://quant_user:quant_password@localhost:5432/quant_db"
         """
         self.dsn = dsn
-        self._pool: Optional[asyncpg.Pool] = None
+        self._pool: asyncpg.Pool | None = None
 
     async def connect(self) -> asyncpg.Pool:
         """
@@ -33,11 +34,17 @@ class DatabaseManager:
         """
         if self._pool is None:
             try:
-                logger.info("Tentative de connexion au pool de base de données PostgreSQL...")
-                self._pool = await asyncpg.create_pool(self.dsn, min_size=2, max_size=10)
+                logger.info(
+                    "Tentative de connexion au pool de base de données PostgreSQL..."
+                )
+                self._pool = await asyncpg.create_pool(
+                    self.dsn, min_size=2, max_size=10
+                )
                 logger.info("Pool de connexions PostgreSQL initialisé avec succès.")
             except Exception as e:
-                logger.critical(f"Impossible de se connecter à PostgreSQL via le DSN fourni : {str(e)}")
+                logger.critical(
+                    f"Impossible de se connecter à PostgreSQL via le DSN fourni : {e!s}"
+                )
                 raise e
         return self._pool
 
@@ -56,9 +63,8 @@ class DatabaseManager:
         Exécute une requête SQL de modification (INSERT, UPDATE, DELETE).
         """
         pool = await self.connect()
-        async with pool.acquire() as connection:
-            async with connection.transaction():
-                return await connection.execute(query, *args)
+        async with pool.acquire() as connection, connection.transaction():
+            return await connection.execute(query, *args)
 
     async def fetch_query(self, query: str, *args) -> list:
         """
@@ -120,21 +126,24 @@ class DatabaseManager:
         """
         logger.info("Déploiement du schéma SQL de production...")
         await self.execute_query(schema_query)
-        logger.info("Schéma SQL initialisé avec succès (assets, daily_prices, fundamental_filings).")
+        logger.info(
+            "Schéma SQL initialisé avec succès (assets, daily_prices, fundamental_filings)."
+        )
 
 
 if __name__ == "__main__":
+
     async def main():
         # DSN par défaut pour un PostgreSQL local ou Docker standard.
         # Ajuste ces identifiants si tu as configuré un mot de passe ou un port différent.
         postgres_dsn = "postgresql://postgres:postgres@localhost:5432/postgres"
-        
+
         db_manager = DatabaseManager(dsn=postgres_dsn)
-        
+
         try:
             # 1. Connexion et création des schémas
             await db_manager.initialize_schema()
-            
+
             # 2. Test d'insertion d'un actif factice pour valider l'écriture
             insert_asset_query = """
             INSERT INTO assets (ticker, name, sector, industry, cik)
@@ -142,19 +151,34 @@ if __name__ == "__main__":
             ON CONFLICT (ticker) DO UPDATE 
             SET name = EXCLUDED.name;
             """
-            await db_manager.execute_query(insert_asset_query, "AAPL", "Apple Inc.", "Technology", "Consumer Electronics", "0000320193")
-            print("\n[DIAGNOSTIC] Actif inséré ou mis à jour avec succès en base de données.")
-            
+            await db_manager.execute_query(
+                insert_asset_query,
+                "AAPL",
+                "Apple Inc.",
+                "Technology",
+                "Consumer Electronics",
+                "0000320193",
+            )
+            print(
+                "\n[DIAGNOSTIC] Actif inséré ou mis à jour avec succès en base de données."
+            )
+
             # 3. Test de lecture
-            rows = await db_manager.fetch_query("SELECT * FROM assets WHERE ticker = $1", "AAPL")
-            print(f"[DIAGNOSTIC] Contenu récupéré en base pour AAPL :")
+            rows = await db_manager.fetch_query(
+                "SELECT * FROM assets WHERE ticker = $1", "AAPL"
+            )
+            print("[DIAGNOSTIC] Contenu récupéré en base pour AAPL :")
             for row in rows:
                 print(dict(row))
             print("-" * 50)
-            
+
         except Exception as e:
-            print(f"\n[ERREUR] Impossible de valider le schéma de base de données : {str(e)}")
-            print("Astuce : Assure-toi que PostgreSQL est démarré et accessible avec les identifiants fournis.\n")
+            print(
+                f"\n[ERREUR] Impossible de valider le schéma de base de données : {e!s}"
+            )
+            print(
+                "Astuce : Assure-toi que PostgreSQL est démarré et accessible avec les identifiants fournis.\n"
+            )
         finally:
             await db_manager.disconnect()
 

@@ -1,6 +1,8 @@
-import numpy as np
 from datetime import datetime, timedelta
-from typing import Dict, List, Any
+from typing import Any
+
+import numpy as np
+
 from src.data_providers.interfaces import BaseDataProvider
 
 
@@ -17,17 +19,17 @@ class MockDataProvider(BaseDataProvider):
         self.rng = np.random.default_rng(seed)
 
     def get_historical_prices(
-        self, 
-        ticker: str, 
-        start_date: datetime, 
-        end_date: datetime, 
-        interval: str = "1d"
-    ) -> List[Dict[str, Any]]:
+        self,
+        ticker: str,
+        start_date: datetime,
+        end_date: datetime,
+        interval: str = "1d",
+    ) -> list[dict[str, Any]]:
         """
         Génère une marche aléatoire (Geometric Brownian Motion simplifiée) pour simuler
         des bougies financières réalistes sans faire d'appels réseau.
         """
-        prices: List[Dict[str, Any]] = []
+        prices: list[dict[str, Any]] = []
         current_date = start_date
         current_close = 100.0  # Prix de départ arbitraire
 
@@ -38,29 +40,35 @@ class MockDataProvider(BaseDataProvider):
                 # Évolution du prix : rendement log-normalisé
                 pct_change = self.rng.normal(loc=0.0002, scale=0.015)
                 new_close = current_close * (1 + pct_change)
-                
+
                 # Reconstitution d'une bougie OHLCV réaliste
                 open_price = current_close
                 close_price = new_close
-                high_price = max(open_price, close_price) * (1 + self.rng.uniform(0, 0.005))
-                low_price = min(open_price, close_price) * (1 - self.rng.uniform(0, 0.005))
+                high_price = max(open_price, close_price) * (
+                    1 + self.rng.uniform(0, 0.005)
+                )
+                low_price = min(open_price, close_price) * (
+                    1 - self.rng.uniform(0, 0.005)
+                )
                 volume = int(self.rng.lognormal(mean=13, sigma=0.8))
 
-                prices.append({
-                    "timestamp": current_date,
-                    "open": round(open_price, 2),
-                    "high": round(high_price, 2),
-                    "low": round(low_price, 2),
-                    "close": round(close_price, 2),
-                    "volume": volume
-                })
+                prices.append(
+                    {
+                        "timestamp": current_date,
+                        "open": round(open_price, 2),
+                        "high": round(high_price, 2),
+                        "low": round(low_price, 2),
+                        "close": round(close_price, 2),
+                        "volume": volume,
+                    }
+                )
                 current_close = new_close
 
             current_date += timedelta(days=1)
 
         return prices
 
-    def get_company_fundamentals(self, ticker: str) -> Dict[str, Any]:
+    def get_company_fundamentals(self, ticker: str) -> dict[str, Any]:
         """
         Retourne des métriques d'évaluation statiques déterministes.
         """
@@ -73,5 +81,5 @@ class MockDataProvider(BaseDataProvider):
             "market_cap": int(local_rng.uniform(1e10, 2e12)),
             "pe_ratio": round(local_rng.uniform(10.0, 35.0), 2),
             "roic": round(local_rng.uniform(0.05, 0.28), 4),
-            "debt_to_equity": round(local_rng.uniform(0.1, 1.5), 2)
+            "debt_to_equity": round(local_rng.uniform(0.1, 1.5), 2),
         }

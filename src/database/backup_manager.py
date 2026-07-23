@@ -1,15 +1,15 @@
+import logging
 import os
 import subprocess
-import logging
 import time
 from pathlib import Path
-from typing import List
+
 from dotenv import load_dotenv
 
 # Configuration du système de logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s'
+    format="%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
@@ -73,11 +73,16 @@ class DatabaseBackupManager:
         # Commande pg_dump au format personnalisé PostgreSQL
         cmd = [
             "pg_dump",
-            "-h", self.host,
-            "-p", self.port,
-            "-U", self.user,
-            "-F", "c",
-            "-f", str(output_filepath),
+            "-h",
+            self.host,
+            "-p",
+            self.port,
+            "-U",
+            self.user,
+            "-F",
+            "c",
+            "-f",
+            str(output_filepath),
             self.database,
         ]
 
@@ -126,13 +131,13 @@ class DatabaseBackupManager:
         """
         logger.info("Application de la politique de rotation des sauvegardes...")
 
-        backups: List[Path] = sorted(
+        backups: list[Path] = sorted(
             list(self.backup_dir.glob(f"backup_{self.database}_*.dump")),
-            key=lambda x: x.stat().st_mtime
+            key=lambda x: x.stat().st_mtime,
         )
 
         if len(backups) > self.retention_limit:
-            files_to_delete = backups[:-self.retention_limit]
+            files_to_delete = backups[: -self.retention_limit]
 
             for file_path in files_to_delete:
                 try:

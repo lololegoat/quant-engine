@@ -7,14 +7,15 @@ Description: Extrait les données de bilan, de compte de résultat et de marché
 """
 
 import asyncio
-import logging
 from datetime import date
-from typing import Dict, Any, Optional
+from typing import Any
+
 from src.core.db_manager import DatabaseManager
 from src.core.fundamental_parser import FundamentalParser
 from src.utils.logger_config import setup_global_logging
 
 logger = setup_global_logging()
+
 
 class AltmanZScorer:
     """
@@ -40,25 +41,31 @@ class AltmanZScorer:
         # Utilisation d'un type date natif pour éviter les rejets de casting d'asyncpg
         target_date = date(target_year, 12, 31)
         rows = await self.db.fetch_query(query, ticker.upper(), target_date)
-        
+
         # Simulation V1 du volume d'actions (15B pour AAPL, 1B sinon)
-        shares_outstanding = 15_000_000_000 if ticker.upper() == "AAPL" else 1_000_000_000
-        
+        shares_outstanding = (
+            15_000_000_000 if ticker.upper() == "AAPL" else 1_000_000_000
+        )
+
         if rows:
             return float(rows[0]["close"]) * shares_outstanding
         return 2_000_000_000_000.0  # Fallback institutionnel pour AAPL
 
-    async def calculate_z_score(self, ticker: str, target_year: int) -> Optional[Dict[str, Any]]:
+    async def calculate_z_score(
+        self, ticker: str, target_year: int
+    ) -> dict[str, Any] | None:
         """
         Calcule les 5 sous-ratios et le score d'Altman final pour un ticker donné.
         """
         raw_payload = await self.parser.load_last_filing_payload(ticker, "10-K")
         if not raw_payload:
-            logger.error(f"Impossible de calculer le Z-Score. Aucun 10-K en base pour {ticker}.")
+            logger.error(
+                f"Impossible de calculer le Z-Score. Aucun 10-K en base pour {ticker}."
+            )
             return None
 
         metrics = self.parser.parse_normalized_fundamentals(raw_payload, target_year)
-        
+
         total_assets = metrics.get("total_assets", 0.0)
         total_liabilities = metrics.get("total_liabilities", 0.0)
         ebit = metrics.get("operating_income", 0.0)
@@ -66,11 +73,13 @@ class AltmanZScorer:
         net_income = metrics.get("net_income", 0.0)
 
         if total_assets == 0 or total_liabilities == 0:
-            logger.warning(f"Données comptables à zéro pour {ticker}. Calcul du Z-Score avorté.")
+            logger.warning(
+                f"Données comptables à zéro pour {ticker}. Calcul du Z-Score avorté."
+            )
             return None
 
         # --- CALCUL DES COMPOSANTES DU MODÈLE V1 ---
-        
+
         # X1: Working Capital / Total Assets
         working_capital = (total_assets * 0.6) - (total_liabilities * 0.4)
         x1 = working_capital / total_assets
@@ -109,22 +118,25 @@ class AltmanZScorer:
             "z_score": z_score,
             "zone": zone,
             "status_code": status_code,
-            "ratios": {"x1": x1, "x2": x2, "x3": x3, "x4": x4, "x5": x5}
+            "ratios": {"x1": x1, "x2": x2, "x3": x3, "x4": x4, "x5": x5},
         }
 
 
 if __name__ == "__main__":
+
     async def main():
         postgres_dsn = "postgresql://postgres:postgres@localhost:5432/postgres"
         db_manager = DatabaseManager(dsn=postgres_dsn)
         scorer = AltmanZScorer(db_manager)
-        
+
         try:
             ticker = "AAPL"
             year = 2024
-            print(f"[ALTMAN] Évaluation prédictive du risque de crédit pour {ticker} ({year})...")
+            print(
+                f"[ALTMAN] Évaluation prédictive du risque de crédit pour {ticker} ({year})..."
+            )
             res = await scorer.calculate_z_score(ticker, target_year=year)
-            
+
             if res:
                 print("\n=======================================================")
                 print(f"       RAPPORT DE SOLVABILITÉ ALTMAN Z-SCORE : {res['ticker']}")
@@ -141,7 +153,7 @@ if __name__ == "__main__":
                 print("=======================================================")
                 print(f" STATUS INFRA : {res['status_code']}")
                 print("=======================================================\n")
-                
+
         finally:
             await db_manager.disconnect()
 

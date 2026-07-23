@@ -1,13 +1,14 @@
+import logging
 import os
 import subprocess
-import logging
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 # Configuration du logging
 logging.basicConfig(
     level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s"
+    format="%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s",
 )
 
 logger = logging.getLogger(__name__)
@@ -63,14 +64,18 @@ class DatabaseRestoreManager:
 
         cmd = [
             "pg_restore",
-            "-h", self.host,
-            "-p", self.port,
-            "-U", self.user,
-            "-d", self.database,
+            "-h",
+            self.host,
+            "-p",
+            self.port,
+            "-U",
+            self.user,
+            "-d",
+            self.database,
             "--clean",
             "--if-exists",
             "--verbose",
-            str(backup_file)
+            str(backup_file),
         ]
 
         try:
@@ -95,8 +100,7 @@ class DatabaseRestoreManager:
         except FileNotFoundError:
 
             logger.error(
-                "pg_restore est introuvable. "
-                "Installez le client PostgreSQL."
+                "pg_restore est introuvable. " "Installez le client PostgreSQL."
             )
             return False
 
@@ -111,9 +115,7 @@ if __name__ == "__main__":
     manager = DatabaseRestoreManager()
 
     backups = sorted(
-        manager.backup_dir.glob("*.dump"),
-        key=lambda x: x.stat().st_mtime,
-        reverse=True
+        manager.backup_dir.glob("*.dump"), key=lambda x: x.stat().st_mtime, reverse=True
     )
 
     if not backups:

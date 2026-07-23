@@ -6,9 +6,8 @@ Description: Extrait les données de marché et les variables comptables pour
 """
 
 import asyncio
-import logging
 from datetime import date
-from typing import Dict, Any, Optional
+from typing import Any
 
 from src.core.db_manager import DatabaseManager
 from src.core.fundamental_parser import FundamentalParser
@@ -42,19 +41,13 @@ class QualityMetricsCalculator:
 
         target_date = date(target_year, 12, 31)
 
-        rows = await self.db.fetch_query(
-            query,
-            ticker.upper(),
-            target_date
-        )
+        rows = await self.db.fetch_query(query, ticker.upper(), target_date)
 
         # Nombre approximatif d'actions en circulation pour l'alignement (ex: AAPL ~15B)
         # En production réelle, cette donnée provient directement du parseur
         # (EntityCommonStockSharesOutstanding)
         shares_outstanding = (
-            15_000_000_000
-            if ticker.upper() == "AAPL"
-            else 1_000_000_000
+            15_000_000_000 if ticker.upper() == "AAPL" else 1_000_000_000
         )
 
         if rows:
@@ -64,17 +57,12 @@ class QualityMetricsCalculator:
         return 2_000_000_000_000.0
 
     async def calculate_roic(
-        self,
-        ticker: str,
-        target_year: int
-    ) -> Optional[Dict[str, Any]]:
+        self, ticker: str, target_year: int
+    ) -> dict[str, Any] | None:
         """
         Calcule le NOPAT, le Capital Investi et le ROIC final.
         """
-        raw_payload = await self.parser.load_last_filing_payload(
-            ticker,
-            "10-K"
-        )
+        raw_payload = await self.parser.load_last_filing_payload(ticker, "10-K")
 
         if not raw_payload:
             logger.error(
@@ -82,10 +70,7 @@ class QualityMetricsCalculator:
             )
             return None
 
-        metrics = self.parser.parse_normalized_fundamentals(
-            raw_payload,
-            target_year
-        )
+        metrics = self.parser.parse_normalized_fundamentals(raw_payload, target_year)
 
         ebit = metrics.get("operating_income", 0.0)
         net_income = metrics.get("net_income", 0.0)
@@ -130,10 +115,7 @@ class QualityMetricsCalculator:
         # 4. Estimation simplifiée du WACC institutionnel pour benchmark
         wacc = 0.08
 
-        market_cap = await self._get_market_cap(
-            ticker,
-            target_year
-        )
+        market_cap = await self._get_market_cap(ticker, target_year)
 
         # Calcul de l'Economic Value Added (EVA)
         eva = (roic - wacc) * invested_capital
@@ -146,7 +128,7 @@ class QualityMetricsCalculator:
             "roic": roic,
             "fcf": free_cash_flow,
             "wacc": wacc,
-            "eva": eva
+            "eva": eva,
         }
 
 
@@ -166,22 +148,15 @@ if __name__ == "__main__":
                 f"[QUALITY] Calcul des indicateurs de performance intrinsèque pour {ticker}..."
             )
 
-            res = await calculator.calculate_roic(
-                ticker,
-                target_year=year
-            )
+            res = await calculator.calculate_roic(ticker, target_year=year)
 
             if res:
                 print(
                     "\n--- TABLEAU DE BORD RAFFINÉ DES MÉTRIQUES DE QUALITÉ (ROIC/EVA) ---"
                 )
-                print(
-                    f"Actif : {res['ticker']} | Année Fiscale : {res['year']}"
-                )
+                print(f"Actif : {res['ticker']} | Année Fiscale : {res['year']}")
                 print("-" * 65)
-                print(
-                    f"  * NOPAT (Profit Net d'Exploitation) : {res['nopat']:,.2f} $"
-                )
+                print(f"  * NOPAT (Profit Net d'Exploitation) : {res['nopat']:,.2f} $")
                 print(
                     f"  * Capital Investi Estimé           : {res['invested_capital']:,.2f} $"
                 )
@@ -194,12 +169,8 @@ if __name__ == "__main__":
                 print(
                     f"  * Spread de Valeur (ROIC - WACC)   : {(res['roic'] - res['wacc']) * 100:.2f} %"
                 )
-                print(
-                    f"  * Création de Valeur Économique (EVA): {res['eva']:,.2f} $"
-                )
-                print(
-                    f"  * Free Cash Flow Réel Généré (FCF) : {res['fcf']:,.2f} $"
-                )
+                print(f"  * Création de Valeur Économique (EVA): {res['eva']:,.2f} $")
+                print(f"  * Free Cash Flow Réel Généré (FCF) : {res['fcf']:,.2f} $")
                 print("-" * 65)
 
                 if res["roic"] > res["wacc"]:

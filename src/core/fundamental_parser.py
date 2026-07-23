@@ -21,9 +21,6 @@ from __future__ import annotations
 
 import json
 from typing import Any
-from typing import Dict
-from typing import List
-from typing import Optional
 
 from src.core.db_manager import DatabaseManager
 from src.models.financial_metrics import FinancialMetrics
@@ -51,164 +48,63 @@ class FundamentalParser:
         # Mapping SEC → Variables internes
         ####################################################################
 
-        self.concept_mapping: Dict[str, List[str]] = {
-
+        self.concept_mapping: dict[str, list[str]] = {
             ################################################################
             # Income Statement
             ################################################################
-
             "revenues": [
-
                 "Revenues",
                 "RevenueFromContractWithCustomerExcludingAssessedTax",
                 "SalesRevenueNet",
-                "SalesRevenueGoodsNet"
-
+                "SalesRevenueGoodsNet",
             ],
-
             "cost_of_goods_sold": [
-
                 "CostOfGoodsSold",
                 "CostOfGoodsAndServicesSold",
-                "CostOfRevenue"
-
+                "CostOfRevenue",
             ],
-
-            "gross_profit": [
-
-                "GrossProfit"
-
-            ],
-
-            "operating_income": [
-
-                "OperatingIncomeLoss"
-
-            ],
-
+            "gross_profit": ["GrossProfit"],
+            "operating_income": ["OperatingIncomeLoss"],
             "net_income": [
-
                 "NetIncomeLoss",
                 "NetIncomeLossAvailableToCommonStockholdersBasic",
-                "ProfitLoss"
-
+                "ProfitLoss",
             ],
-
             "depreciation_and_amortization": [
-
                 "Depreciation",
                 "DepreciationAndAmortization",
-                "DepreciationDepletionAndAmortization"
-
+                "DepreciationDepletionAndAmortization",
             ],
-
             ################################################################
             # Balance Sheet
             ################################################################
-
-            "cash_and_equivalents": [
-
-                "CashAndCashEquivalentsAtCarryingValue"
-
-            ],
-
-            "receivables": [
-
-                "AccountsReceivableNetCurrent",
-                "ReceivablesNetCurrent"
-
-            ],
-
-            "inventory": [
-
-                "InventoryNet",
-                "Inventories"
-
-            ],
-
-            "current_assets": [
-
-                "AssetsCurrent"
-
-            ],
-
-            "property_plant_equipment_net": [
-
-                "PropertyPlantAndEquipmentNet"
-
-            ],
-
-            "total_assets": [
-
-                "Assets"
-
-            ],
-
-            "current_liabilities": [
-
-                "LiabilitiesCurrent"
-
-            ],
-
-            "short_term_debt": [
-
-                "LongTermDebtCurrent",
-                "ShortTermBorrowings"
-
-            ],
-
-            "long_term_debt": [
-
-                "LongTermDebtNoncurrent"
-
-            ],
-
-            "total_liabilities": [
-
-                "Liabilities"
-
-            ],
-
-            "retained_earnings": [
-
-                "RetainedEarningsAccumulatedDeficit"
-
-            ],
-
+            "cash_and_equivalents": ["CashAndCashEquivalentsAtCarryingValue"],
+            "receivables": ["AccountsReceivableNetCurrent", "ReceivablesNetCurrent"],
+            "inventory": ["InventoryNet", "Inventories"],
+            "current_assets": ["AssetsCurrent"],
+            "property_plant_equipment_net": ["PropertyPlantAndEquipmentNet"],
+            "total_assets": ["Assets"],
+            "current_liabilities": ["LiabilitiesCurrent"],
+            "short_term_debt": ["LongTermDebtCurrent", "ShortTermBorrowings"],
+            "long_term_debt": ["LongTermDebtNoncurrent"],
+            "total_liabilities": ["Liabilities"],
+            "retained_earnings": ["RetainedEarningsAccumulatedDeficit"],
             "total_shareholders_equity": [
-
                 "StockholdersEquity",
-                "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest"
-
+                "StockholdersEquityIncludingPortionAttributableToNoncontrollingInterest",
             ],
-
             ################################################################
             # Cash Flow
             ################################################################
-
-            "operating_cash_flow": [
-
-                "NetCashProvidedByUsedInOperatingActivities"
-
-            ],
-
-            "capital_expenditures": [
-
-                "PaymentsToAcquirePropertyPlantAndEquipment"
-
-            ],
-
+            "operating_cash_flow": ["NetCashProvidedByUsedInOperatingActivities"],
+            "capital_expenditures": ["PaymentsToAcquirePropertyPlantAndEquipment"],
             ################################################################
             # Shares
             ################################################################
-
             "shares_outstanding": [
-
                 "CommonStockSharesOutstanding",
-                "EntityCommonStockSharesOutstanding"
-
-            ]
-
+                "EntityCommonStockSharesOutstanding",
+            ],
         }
 
     ########################################################################
@@ -227,7 +123,7 @@ class FundamentalParser:
             return 0.0
 
     @staticmethod
-    def _is_valid_entry(entry: Dict[str, Any], fiscal_year: int) -> bool:
+    def _is_valid_entry(entry: dict[str, Any], fiscal_year: int) -> bool:
         """
         Vérifie qu'une entrée SEC correspond
         exactement à l'exercice fiscal demandé.
@@ -241,14 +137,12 @@ class FundamentalParser:
 
         return True
         ########################################################################
+
     # XBRL EXTRACTION
     ########################################################################
 
     def _extract_annual_fact(
-        self,
-        payload: Dict[str, Any],
-        concept_names: List[str],
-        fiscal_year: int
+        self, payload: dict[str, Any], concept_names: list[str], fiscal_year: int
     ) -> float:
         """
         Recherche un concept XBRL dans le payload SEC et
@@ -257,10 +151,7 @@ class FundamentalParser:
 
         facts = payload.get("facts", {})
 
-        namespaces = [
-            facts.get("us-gaap", {}),
-            facts.get("dei", {})
-        ]
+        namespaces = [facts.get("us-gaap", {}), facts.get("dei", {})]
 
         for namespace in namespaces:
 
@@ -282,35 +173,28 @@ class FundamentalParser:
 
         return 0.0
 
-
     ########################################################################
 
     def parse_normalized_fundamentals(
-        self,
-        raw_payload: Dict[str, Any],
-        target_year: int
-    ) -> Dict[str, float]:
+        self, raw_payload: dict[str, Any], target_year: int
+    ) -> dict[str, float]:
         """
         Convertit un payload SEC brut en dictionnaire normalisé.
         """
 
-        normalized: Dict[str, float] = {}
+        normalized: dict[str, float] = {}
 
         for internal_name, xbrl_tags in self.concept_mapping.items():
 
             normalized[internal_name] = self._extract_annual_fact(
-                raw_payload,
-                xbrl_tags,
-                target_year
+                raw_payload, xbrl_tags, target_year
             )
 
         return normalized
 
     async def load_last_filing_payload(
-        self,
-        ticker: str,
-        form_type: str = "10-K"
-    ) -> Optional[Dict[str, Any]]:
+        self, ticker: str, form_type: str = "10-K"
+    ) -> dict[str, Any] | None:
         """
         Récupère le dernier payload XBRL stocké pour un ticker et un type de formulaire.
         """
@@ -335,16 +219,16 @@ class FundamentalParser:
             return None
 
     async def get_normalized_fundamentals(
-        self,
-        ticker: str,
-        target_year: int
-    ) -> Optional[FinancialMetrics]:
+        self, ticker: str, target_year: int
+    ) -> FinancialMetrics | None:
         """
         Récupère, parse et normalise les données dans un DTO FinancialMetrics.
         """
         raw_payload = await self.load_last_filing_payload(ticker, "10-K")
         if not raw_payload:
-            logger.warning(f"Aucun payload trouvé pour {ticker} lors de la normalisation.")
+            logger.warning(
+                f"Aucun payload trouvé pour {ticker} lors de la normalisation."
+            )
             return None
 
         # Extraction des données normalisées via le mapping XBRL

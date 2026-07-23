@@ -1,6 +1,6 @@
+import logging
 import os
 import sys
-import logging
 from pathlib import Path
 
 import psycopg2
@@ -66,15 +66,13 @@ class DatabaseConnectionTester:
 
             logger.info("Création de la table de test...")
 
-            cursor.execute(
-                """
+            cursor.execute("""
                 CREATE TABLE IF NOT EXISTS system_heartbeat (
                     id SERIAL PRIMARY KEY,
                     timestamp TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
                     status VARCHAR(50) NOT NULL
                 );
-                """
-            )
+                """)
 
             cursor.execute(
                 """
@@ -87,9 +85,7 @@ class DatabaseConnectionTester:
 
             row_id, timestamp = cursor.fetchone()
 
-            logger.info(
-                f"Écriture réussie : id={row_id}, timestamp={timestamp}"
-            )
+            logger.info(f"Écriture réussie : id={row_id}, timestamp={timestamp}")
 
             cursor.execute(
                 """

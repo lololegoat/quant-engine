@@ -1,7 +1,7 @@
 """Suite de tests unitaires pour le parser de donnees fondamentales (SEC EDGAR)."""
 
-import asyncio
 from unittest.mock import AsyncMock, MagicMock
+
 import pytest
 
 from src.core.fundamental_parser import FundamentalParser
@@ -23,11 +23,7 @@ def sample_payload() -> dict:
         "facts": {
             "us-gaap": {
                 "Revenues": {
-                    "units": {
-                        "USD": [
-                            {"val": 1000000, "fy": 2024, "form": "10-K"}
-                        ]
-                    }
+                    "units": {"USD": [{"val": 1000000, "fy": 2024, "form": "10-K"}]}
                 }
             }
         }

@@ -1,6 +1,7 @@
 from abc import ABC, abstractmethod
 from datetime import datetime
-from typing import Dict, List, Any, Optional
+from typing import Any
+
 
 class BaseDataProvider(ABC):
     """
@@ -10,15 +11,15 @@ class BaseDataProvider(ABC):
 
     @abstractmethod
     def get_historical_prices(
-        self, 
-        ticker: str, 
-        start_date: datetime, 
-        end_date: datetime, 
-        interval: str = "1d"
-    ) -> List[Dict[str, Any]]:
+        self,
+        ticker: str,
+        start_date: datetime,
+        end_date: datetime,
+        interval: str = "1d",
+    ) -> list[dict[str, Any]]:
         """
         Récupère l'historique des prix sous forme de liste de dictionnaires standardisés.
-        Chaque dictionnaire doit contenir au minimum : 
+        Chaque dictionnaire doit contenir au minimum :
         {"timestamp": datetime, "open": float, "high": float, "low": float, "close": float, "volume": int}
 
         Args:
@@ -30,10 +31,9 @@ class BaseDataProvider(ABC):
         Returns:
             List[Dict[str, Any]]: Historique temporel des bougies financières.
         """
-        pass
 
     @abstractmethod
-    def get_company_fundamentals(self, ticker: str) -> Dict[str, Any]:
+    def get_company_fundamentals(self, ticker: str) -> dict[str, Any]:
         """
         Récupère les données fondamentales clés de l'entreprise.
 
@@ -43,4 +43,3 @@ class BaseDataProvider(ABC):
         Returns:
             Dict[str, Any]: Métriques fondamentales clés (PE Ratio, Market Cap, ROIC, etc.).
         """
-        pass

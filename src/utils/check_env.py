@@ -13,14 +13,13 @@ import sys
 from pathlib import Path
 
 try:
-    from importlib.metadata import version, PackageNotFoundError
+    from importlib.metadata import PackageNotFoundError, version
 except ImportError:
-    from importlib_metadata import version, PackageNotFoundError
+    from importlib_metadata import PackageNotFoundError, version
 
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s - %(levelname)s - %(message)s"
+    level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s"
 )
 
 logger = logging.getLogger(__name__)
@@ -39,9 +38,7 @@ def load_requirements(requirements_file: Path) -> dict[str, str]:
     packages = {}
 
     if not requirements_file.exists():
-        raise FileNotFoundError(
-            f"Impossible de trouver {requirements_file}"
-        )
+        raise FileNotFoundError(f"Impossible de trouver {requirements_file}")
 
     with requirements_file.open("r", encoding="utf-8") as file:
         for line in file:
@@ -74,9 +71,7 @@ def verify_environment() -> bool:
             installed_version = version(package)
 
             if installed_version == required_version:
-                logger.info(
-                    f"OK  {package} ({installed_version})"
-                )
+                logger.info(f"OK  {package} ({installed_version})")
             else:
                 logger.warning(
                     f"{package} : attendu {required_version} | installé {installed_version}"

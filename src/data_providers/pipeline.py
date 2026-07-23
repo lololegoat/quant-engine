@@ -1,12 +1,13 @@
 import logging
 from datetime import datetime
-from typing import List, Dict, Any
+from typing import Any
+
 from src.data_providers.interfaces import BaseDataProvider
 
 # Configuration du logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s'
+    format="%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
@@ -22,18 +23,18 @@ class DataIngestionPipeline:
     def __init__(self, data_provider: BaseDataProvider) -> None:
         """
         Injecte l'implémentation concrète du fournisseur de données.
-        
+
         Args:
             data_provider (BaseDataProvider): Instance d'un fournisseur héritant de BaseDataProvider.
         """
         self.provider: BaseDataProvider = data_provider
 
-    def run_ingestion_test(self, ticker: str) -> Dict[str, Any]:
+    def run_ingestion_test(self, ticker: str) -> dict[str, Any]:
         """
         Simule l'exécution complète d'un cycle d'ingestion pour validation.
         """
         logger.info(f"Démarrage de l'ingestion pour l'actif : {ticker}")
-        
+
         # 1. Données fondamentales
         fundamentals = self.provider.get_company_fundamentals(ticker)
         logger.info(
@@ -46,10 +47,10 @@ class DataIngestionPipeline:
         # 2. Données de prix (sur une fenêtre de 5 jours ouvrés)
         start_date = datetime(2026, 7, 1)
         end_date = datetime(2026, 7, 8)
-        
+
         prices = self.provider.get_historical_prices(ticker, start_date, end_date)
         logger.info(f"Nombre de bougies de prix récupérées : {len(prices)}")
-        
+
         for price in prices:
             logger.info(
                 f"Date: {price['timestamp'].strftime('%Y-%m-%d')} | "
@@ -61,7 +62,7 @@ class DataIngestionPipeline:
         return {
             "ticker": ticker,
             "fundamentals": fundamentals,
-            "prices_count": len(prices)
+            "prices_count": len(prices),
         }
 
 

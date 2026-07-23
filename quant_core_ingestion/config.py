@@ -25,6 +25,7 @@ class IngestionConfig(BaseSettings):
     """
     Paramètres d'exécution pour le pipeline d'ingestion, d'allocation Arrow et de construction de barres.
     """
+
     model_config = SettingsConfigDict(
         env_prefix="QUANT_INGESTION_",
         case_sensitive=False,
@@ -127,7 +128,9 @@ class IngestionConfig(BaseSettings):
         try:
             ZoneInfo(value)
         except ZoneInfoNotFoundError as err:
-            raise ValueError(f"Fuseau horaire IANA invalide ou introuvable: '{value}'") from err
+            raise ValueError(
+                f"Fuseau horaire IANA invalide ou introuvable: '{value}'"
+            ) from err
         return value
 
     @model_validator(mode="after")

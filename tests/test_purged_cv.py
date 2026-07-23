@@ -3,8 +3,10 @@
 import numpy as np
 import pandas as pd
 import pytest
-from hypothesis import given, strategies as st
-from src.analysis.purged_cv import PurgeEmbargoConfig, PurgedGroupTimeSeriesSplit
+from hypothesis import given
+from hypothesis import strategies as st
+
+from src.analysis.purged_cv import PurgedGroupTimeSeriesSplit, PurgeEmbargoConfig
 
 
 def generate_synthetic_data(n_samples: int = 100) -> tuple[pd.DataFrame, pd.Series]:
@@ -43,7 +45,9 @@ def test_embargo_isolation() -> None:
     """Valide l'exclusion stricte des observations situées immédiatement après le test."""
     X, t1 = generate_synthetic_data(100)
     pct_embargo = 0.05
-    cv = PurgedGroupTimeSeriesSplit(n_splits=5, pct_embargo=pct_embargo, samples_info_sets=t1)
+    cv = PurgedGroupTimeSeriesSplit(
+        n_splits=5, pct_embargo=pct_embargo, samples_info_sets=t1
+    )
 
     splits = list(cv.split(X))
     train_idx_f0, test_idx_f0 = splits[0]
@@ -62,7 +66,9 @@ def test_embargo_isolation() -> None:
 def test_property_no_overlap(n_samples: int, n_splits: int) -> None:
     """Test de propriete s'assurant de l'etancheite absolue entre train et test."""
     X, t1 = generate_synthetic_data(n_samples)
-    cv = PurgedGroupTimeSeriesSplit(n_splits=n_splits, pct_embargo=0.01, samples_info_sets=t1)
+    cv = PurgedGroupTimeSeriesSplit(
+        n_splits=n_splits, pct_embargo=0.01, samples_info_sets=t1
+    )
 
     for train_idx, test_idx in cv.split(X):
         assert set(train_idx).isdisjoint(set(test_idx))

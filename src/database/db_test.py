@@ -1,13 +1,14 @@
-import os
 import logging
+import os
 from pathlib import Path
+
 import psycopg2
 from dotenv import load_dotenv
 
 # Configuration du système de logging
 logging.basicConfig(
     level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s'
+    format="%(asctime)s - %(levelname)s - [%(filename)s:%(lineno)d] - %(message)s",
 )
 logger = logging.getLogger(__name__)
 
@@ -20,12 +21,16 @@ class DatabaseConnector:
 
     def __init__(self) -> None:
         # Recherche du fichier .env dans le répertoire config
-        env_path = Path(__file__).resolve().parents[2] / 'config' / '.env'
+        env_path = Path(__file__).resolve().parents[2] / "config" / ".env"
         if env_path.exists():
             load_dotenv(dotenv_path=env_path)
-            logger.info(f"Fichier d'environnement chargé avec succès depuis : {env_path}")
+            logger.info(
+                f"Fichier d'environnement chargé avec succès depuis : {env_path}"
+            )
         else:
-            logger.warning("Aucun fichier .env trouvé dans config/. Utilisation des variables système.")
+            logger.warning(
+                "Aucun fichier .env trouvé dans config/. Utilisation des variables système."
+            )
 
         self.host: str = os.getenv("DB_HOST", "127.0.0.1")
         self.port: str = os.getenv("DB_PORT", "5432")
@@ -36,30 +41,34 @@ class DatabaseConnector:
     def test_connection(self) -> bool:
         """
         Tente de se connecter à la base de données et exécute une requête de base.
-        
+
         Returns:
             bool: True si la connexion et le test réussissent, False sinon.
         """
         connection = None
         try:
-            logger.info(f"Tentative de connexion à postgres_quant ({self.host}:{self.port}/{self.database})...")
-            
+            logger.info(
+                f"Tentative de connexion à postgres_quant ({self.host}:{self.port}/{self.database})..."
+            )
+
             connection = psycopg2.connect(
                 host=self.host,
                 port=self.port,
                 user=self.user,
                 password=self.password,
                 database=self.database,
-                connect_timeout=5
+                connect_timeout=5,
             )
-            
+
             cursor = connection.cursor()
             cursor.execute("SELECT version();")
             db_version = cursor.fetchone()
-            
+
             logger.info("Connexion établie avec succès avec PostgreSQL !")
-            logger.info(f"Version de la base de données : {db_version[0] if db_version else 'Inconnue'}")
-            
+            logger.info(
+                f"Version de la base de données : {db_version[0] if db_version else 'Inconnue'}"
+            )
+
             cursor.close()
             return True
 
@@ -70,7 +79,9 @@ class DatabaseConnector:
             )
             return False
         except Exception as e:
-            logger.error(f"Une erreur inattendue est survenue lors de la connexion : {e}")
+            logger.error(
+                f"Une erreur inattendue est survenue lors de la connexion : {e}"
+            )
             return False
         finally:
             if connection is not None:
