@@ -1,0 +1,1165 @@
+LOG015 `info()` call on root logger
+  --> init_structure.py:39:9
+   |
+37 |             f.write("venv/\n__pycache__/\n*.pyc\nlogs/*.log\ndata/\n.env\n.vscode/")
+38 |
+39 |         logging.info("Architecture créée avec succès.")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+40 |
+41 |     except Exception as e:
+   |
+help: Use own logger instead
+
+BLE001 Do not catch blind exception: `Exception`
+  --> init_structure.py:41:12
+   |
+39 |         logging.info("Architecture créée avec succès.")
+40 |
+41 |     except Exception as e:
+   |            ^^^^^^^^^
+42 |         logging.error(f"Erreur lors de la création : {e}")
+   |
+
+LOG015 `error()` call on root logger
+  --> init_structure.py:42:9
+   |
+41 |     except Exception as e:
+42 |         logging.error(f"Erreur lors de la création : {e}")
+   |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+   |
+help: Use own logger instead
+
+UP035 `typing.List` is deprecated, use `list` instead
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:16:1
+   |
+14 | """
+15 |
+16 | from typing import List, Optional
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+17 | import math
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:16:1
+   |
+14 |   """
+15 |
+16 | / from typing import List, Optional
+17 | | import math
+18 | |
+19 | | from quant_core_ingestion.schemas.market_events import (
+20 | |     BarType,
+21 | |     FinancialBar,
+22 | |     Side,
+23 | |     TradeTick,
+24 | | )
+   | |_^
+   |
+help: Organize imports
+   |
+15 |
+16 + import math
+17 | from typing import List, Optional
+   - import math
+18 |
+   |
+
+F401 [*] `typing.List` imported but unused
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:16:20
+   |
+14 | """
+15 |
+16 | from typing import List, Optional
+   |                    ^^^^
+17 | import math
+   |
+help: Remove unused import: `typing.List`
+   |
+15 |
+   - from typing import List, Optional
+16 + from typing import Optional
+17 | import math
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:65:27
+   |
+64 |         # État persistent pour la Tick Rule (López de Prado) : b_t = b_{t-1} si delta_P = 0
+65 |         self._last_price: Optional[float] = None
+   |                           ^^^^^^^^^^^^^^^
+66 |         self._last_side_sign: float = (
+67 |             1.0  # +1.0 (BUY) par défaut si indéterminé au départ
+   |
+help: Convert to `X | None`
+   |
+64 |         # État persistent pour la Tick Rule (López de Prado) : b_t = b_{t-1} si delta_P = 0
+   -         self._last_price: Optional[float] = None
+65 +         self._last_price: float | None = None
+66 |         self._last_side_sign: float = (
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:72:34
+   |
+70 |     def _reset_state(self) -> None:
+71 |         """Réinitialise les accumulateurs pour le démarrage d'une nouvelle barre."""
+72 |         self._open_timestamp_ns: Optional[int] = None
+   |                                  ^^^^^^^^^^^^^
+73 |         self._close_timestamp_ns: Optional[int] = None
+74 |         self._open_price: Optional[float] = None
+   |
+help: Convert to `X | None`
+   |
+71 |         """Réinitialise les accumulateurs pour le démarrage d'une nouvelle barre."""
+   -         self._open_timestamp_ns: Optional[int] = None
+72 +         self._open_timestamp_ns: int | None = None
+73 |         self._close_timestamp_ns: Optional[int] = None
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:73:35
+   |
+71 |         """Réinitialise les accumulateurs pour le démarrage d'une nouvelle barre."""
+72 |         self._open_timestamp_ns: Optional[int] = None
+73 |         self._close_timestamp_ns: Optional[int] = None
+   |                                   ^^^^^^^^^^^^^
+74 |         self._open_price: Optional[float] = None
+75 |         self._high_price: float = -math.inf
+   |
+help: Convert to `X | None`
+   |
+72 |         self._open_timestamp_ns: Optional[int] = None
+   -         self._close_timestamp_ns: Optional[int] = None
+73 +         self._close_timestamp_ns: int | None = None
+74 |         self._open_price: Optional[float] = None
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:74:27
+   |
+72 |         self._open_timestamp_ns: Optional[int] = None
+73 |         self._close_timestamp_ns: Optional[int] = None
+74 |         self._open_price: Optional[float] = None
+   |                           ^^^^^^^^^^^^^^^
+75 |         self._high_price: float = -math.inf
+76 |         self._low_price: float = math.inf
+   |
+help: Convert to `X | None`
+   |
+73 |         self._close_timestamp_ns: Optional[int] = None
+   -         self._open_price: Optional[float] = None
+74 +         self._open_price: float | None = None
+75 |         self._high_price: float = -math.inf
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:77:28
+   |
+75 |         self._high_price: float = -math.inf
+76 |         self._low_price: float = math.inf
+77 |         self._close_price: Optional[float] = None
+   |                            ^^^^^^^^^^^^^^^
+78 |         self._volume: float = 0.0
+79 |         self._dollar_value: float = 0.0
+   |
+help: Convert to `X | None`
+   |
+76 |         self._low_price: float = math.inf
+   -         self._close_price: Optional[float] = None
+77 +         self._close_price: float | None = None
+78 |         self._volume: float = 0.0
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/parsers/tick_bar_builder.py:85:48
+   |
+83 |         self._imbalance_accumulator: float = 0.0
+84 |
+85 |     def process_tick(self, tick: TradeTick) -> Optional[FinancialBar]:
+   |                                                ^^^^^^^^^^^^^^^^^^^^^^
+86 |         """
+87 |         Ingère un tick unitaire, met à jour l'état interne et retourne une barre complète si le seuil est franchi.
+   |
+help: Convert to `X | None`
+   |
+84 |
+   -     def process_tick(self, tick: TradeTick) -> Optional[FinancialBar]:
+85 +     def process_tick(self, tick: TradeTick) -> FinancialBar | None:
+86 |         """
+   |
+
+RUF046 Value being cast to `int` is already an integer
+   --> quant_core_ingestion/schemas/market_events.py:122:16
+    |
+120 |     def price_fixed(self) -> int:
+121 |         """Retourne le prix sous forme d'entier à point fixe pour éliminer les imprécisions IEEE-754."""
+122 |         return int(round(self.price * PRICE_SCALE_FACTOR))
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+123 |
+124 |     @staticmethod
+    |
+help: Remove unnecessary `int` call
+
+RUF046 Value being cast to `int` is already an integer
+   --> quant_core_ingestion/schemas/market_events.py:169:16
+    |
+167 |     @property
+168 |     def price_fixed(self) -> int:
+169 |         return int(round(self.price * PRICE_SCALE_FACTOR))
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: Remove unnecessary `int` call
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+  --> quant_core_ingestion/schemas/xbrl_structures.py:11:1
+   |
+ 9 | """
+10 |
+11 | from typing import Any, Dict, List, Optional
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 | import pyarrow as pa
+13 | from pydantic import BaseModel, ConfigDict, Field, field_validator
+   |
+
+UP035 `typing.List` is deprecated, use `list` instead
+  --> quant_core_ingestion/schemas/xbrl_structures.py:11:1
+   |
+ 9 | """
+10 |
+11 | from typing import Any, Dict, List, Optional
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+12 | import pyarrow as pa
+13 | from pydantic import BaseModel, ConfigDict, Field, field_validator
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> quant_core_ingestion/schemas/xbrl_structures.py:11:1
+   |
+ 9 |   """
+10 |
+11 | / from typing import Any, Dict, List, Optional
+12 | | import pyarrow as pa
+13 | | from pydantic import BaseModel, ConfigDict, Field, field_validator
+   | |__________________________________________________________________^
+14 |
+15 |   # -----------------------------------------------------------------------------
+   |
+help: Organize imports
+   |
+11 | from typing import Any, Dict, List, Optional
+12 +
+13 | import pyarrow as pa
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/schemas/xbrl_structures.py:38:19
+   |
+36 |         description="Central Index Key (CIK) SEC sur 10 chiffres complétés par des zéros à gauche.",
+37 |     )
+38 |     period_start: Optional[str] = Field(
+   |                   ^^^^^^^^^^^^^
+39 |         None,
+40 |         description="Date de début au format YYYY-MM-DD (présent pour les contextes de type 'duration').",
+   |
+help: Convert to `X | None`
+   |
+37 |     )
+   -     period_start: Optional[str] = Field(
+38 +     period_start: str | None = Field(
+39 |         None,
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> quant_core_ingestion/schemas/xbrl_structures.py:50:17
+   |
+48 |         description="True s'il s'agit d'une mesure ponctuelle (Bilan), False si durée (Compte de résultat/Flux).",
+49 |     )
+50 |     dimensions: Dict[str, str] = Field(
+   |                 ^^^^
+51 |         default_factory=dict,
+52 |         description="Axes et membres explicites/typer (<xbrldi:explicitMember>) définissant la segment.ation.",
+   |
+help: Replace with `dict`
+   |
+49 |     )
+   -     dimensions: Dict[str, str] = Field(
+50 +     dimensions: dict[str, str] = Field(
+51 |         default_factory=dict,
+   |
+
+UP045 [*] Use `X | None` for type annotations
+   --> quant_core_ingestion/schemas/xbrl_structures.py:103:20
+    |
+101 |         description="Valeur brute sous forme de chaîne de caractères extraite du XML.",
+102 |     )
+103 |     numeric_value: Optional[float] = Field(
+    |                    ^^^^^^^^^^^^^^^
+104 |         None,
+105 |         description="Valeur numérique convertie en flottant 64-bit si applicable.",
+    |
+help: Convert to `X | None`
+    |
+102 |     )
+    -     numeric_value: Optional[float] = Field(
+103 +     numeric_value: float | None = Field(
+104 |         None,
+    |
+
+UP045 [*] Use `X | None` for type annotations
+   --> quant_core_ingestion/schemas/xbrl_structures.py:107:15
+    |
+105 |         description="Valeur numérique convertie en flottant 64-bit si applicable.",
+106 |     )
+107 |     decimals: Optional[int] = Field(
+    |               ^^^^^^^^^^^^^
+108 |         None,
+109 |         description="Précision déclarée dans le nœud XML (ex: -6 pour des millions).",
+    |
+help: Convert to `X | None`
+    |
+106 |     )
+    -     decimals: Optional[int] = Field(
+107 +     decimals: int | None = Field(
+108 |         None,
+    |
+
+UP045 [*] Use `X | None` for type annotations
+   --> quant_core_ingestion/schemas/xbrl_structures.py:116:15
+    |
+114 |         description="Référence vers le contexte associé (XBRLContext.context_id).",
+115 |     )
+116 |     unit_ref: Optional[str] = Field(
+    |               ^^^^^^^^^^^^^
+117 |         None,
+118 |         description="Référence vers l'unité de mesure associée (XBRLUnit.unit_id).",
+    |
+help: Convert to `X | None`
+    |
+115 |     )
+    -     unit_ref: Optional[str] = Field(
+116 +     unit_ref: str | None = Field(
+117 |         None,
+    |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+   --> quant_core_ingestion/schemas/xbrl_structures.py:137:38
+    |
+135 |         )
+136 |
+137 |     def to_arrow_dictionary(self) -> Dict[str, Any]:
+    |                                      ^^^^
+138 |         """Convertit l'instance en un dictionnaire directement consommable par PyArrow Table."""
+139 |         return {
+    |
+help: Replace with `dict`
+    |
+136 |
+    -     def to_arrow_dictionary(self) -> Dict[str, Any]:
+137 +     def to_arrow_dictionary(self) -> dict[str, Any]:
+138 |         """Convertit l'instance en un dictionnaire directement consommable par PyArrow Table."""
+    |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+   --> quant_core_ingestion/schemas/xbrl_structures.py:162:15
+    |
+160 |         ..., description="Taxonomie principale utilisée (ex: 'us-gaap', 'ifrs-full')."
+161 |     )
+162 |     contexts: Dict[str, XBRLContext] = Field(
+    |               ^^^^
+163 |         ..., description="Mappage des identifiants vers leurs contextes."
+164 |     )
+    |
+help: Replace with `dict`
+    |
+161 |     )
+    -     contexts: Dict[str, XBRLContext] = Field(
+162 +     contexts: dict[str, XBRLContext] = Field(
+163 |         ..., description="Mappage des identifiants vers leurs contextes."
+    |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+   --> quant_core_ingestion/schemas/xbrl_structures.py:165:12
+    |
+163 |         ..., description="Mappage des identifiants vers leurs contextes."
+164 |     )
+165 |     units: Dict[str, XBRLUnit] = Field(
+    |            ^^^^
+166 |         ..., description="Mappage des identifiants vers leurs unités."
+167 |     )
+    |
+help: Replace with `dict`
+    |
+164 |     )
+    -     units: Dict[str, XBRLUnit] = Field(
+165 +     units: dict[str, XBRLUnit] = Field(
+166 |         ..., description="Mappage des identifiants vers leurs unités."
+    |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+   --> quant_core_ingestion/schemas/xbrl_structures.py:168:12
+    |
+166 |         ..., description="Mappage des identifiants vers leurs unités."
+167 |     )
+168 |     facts: List[XBRLFact] = Field(
+    |            ^^^^
+169 |         ..., description="Liste exhaustive des faits comptables extraits."
+170 |     )
+    |
+help: Replace with `list`
+    |
+167 |     )
+    -     facts: List[XBRLFact] = Field(
+168 +     facts: list[XBRLFact] = Field(
+169 |         ..., description="Liste exhaustive des faits comptables extraits."
+    |
+
+UP035 [*] Import from `collections.abc` instead: `Sequence`
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:10:1
+   |
+ 8 | """
+ 9 |
+10 | from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 | import pyarrow as pa
+   |
+help: Import from `collections.abc`
+   |
+9  |
+   - from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+10 + from typing import Any, Dict, List, Optional, TypeVar, Union
+11 + from collections.abc import Sequence
+12 | import pyarrow as pa
+   |
+
+UP035 `typing.Dict` is deprecated, use `dict` instead
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:10:1
+   |
+ 8 | """
+ 9 |
+10 | from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 | import pyarrow as pa
+   |
+
+UP035 `typing.List` is deprecated, use `list` instead
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:10:1
+   |
+ 8 | """
+ 9 |
+10 | from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 | import pyarrow as pa
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:10:1
+   |
+ 8 |   """
+ 9 |
+10 | / from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+11 | | import pyarrow as pa
+12 | |
+13 | | from quant_core_ingestion.config import IngestionConfig, get_config
+14 | | from quant_core_ingestion.schemas.market_events import FinancialBar, TradeTick
+15 | | from quant_core_ingestion.schemas.xbrl_structures import XBRLFact
+   | |_________________________________________________________________^
+16 |
+17 |   T = TypeVar("T", TradeTick, FinancialBar, XBRLFact)
+   |
+help: Organize imports
+   |
+10 | from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+11 +
+12 | import pyarrow as pa
+   |
+
+F401 [*] `typing.Union` imported but unused
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:10:66
+   |
+ 8 | """
+ 9 |
+10 | from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+   |                                                                  ^^^^^
+11 | import pyarrow as pa
+   |
+help: Remove unused import: `typing.Union`
+   |
+9  |
+   - from typing import Any, Dict, List, Optional, Sequence, TypeVar, Union
+10 + from typing import Any, Dict, List, Optional, Sequence, TypeVar
+11 | import pyarrow as pa
+   |
+
+UP045 [*] Use `X | None` for type annotations
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:26:32
+   |
+24 |     """
+25 |
+26 |     def __init__(self, config: Optional[IngestionConfig] = None) -> None:
+   |                                ^^^^^^^^^^^^^^^^^^^^^^^^^
+27 |         """
+28 |         Initialise le pool de buffers avec la configuration du système.
+   |
+help: Convert to `X | None`
+   |
+25 |
+   -     def __init__(self, config: Optional[IngestionConfig] = None) -> None:
+26 +     def __init__(self, config: IngestionConfig | None = None) -> None:
+27 |         """
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:50:15
+   |
+48 |     def build_record_batch_from_dicts(
+49 |         self,
+50 |         data: List[Dict[str, Any]],
+   |               ^^^^
+51 |         schema: pa.Schema,
+52 |     ) -> pa.RecordBatch:
+   |
+help: Replace with `list`
+   |
+49 |         self,
+   -         data: List[Dict[str, Any]],
+50 +         data: list[Dict[str, Any]],
+51 |         schema: pa.Schema,
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:50:20
+   |
+48 |     def build_record_batch_from_dicts(
+49 |         self,
+50 |         data: List[Dict[str, Any]],
+   |                    ^^^^
+51 |         schema: pa.Schema,
+52 |     ) -> pa.RecordBatch:
+   |
+help: Replace with `dict`
+   |
+49 |         self,
+   -         data: List[Dict[str, Any]],
+50 +         data: List[dict[str, Any]],
+51 |         schema: pa.Schema,
+   |
+
+UP006 [*] Use `dict` instead of `Dict` for type annotation
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:70:23
+   |
+69 |         # Extraction des colonnes sous forme de listes nativement typées
+70 |         columns_data: Dict[str, List[Any]] = {field.name: [] for field in schema}
+   |                       ^^^^
+71 |
+72 |         for row in data:
+   |
+help: Replace with `dict`
+   |
+69 |         # Extraction des colonnes sous forme de listes nativement typées
+   -         columns_data: Dict[str, List[Any]] = {field.name: [] for field in schema}
+70 +         columns_data: dict[str, List[Any]] = {field.name: [] for field in schema}
+71 |
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:70:33
+   |
+69 |         # Extraction des colonnes sous forme de listes nativement typées
+70 |         columns_data: Dict[str, List[Any]] = {field.name: [] for field in schema}
+   |                                 ^^^^
+71 |
+72 |         for row in data:
+   |
+help: Replace with `list`
+   |
+69 |         # Extraction des colonnes sous forme de listes nativement typées
+   -         columns_data: Dict[str, List[Any]] = {field.name: [] for field in schema}
+70 +         columns_data: Dict[str, list[Any]] = {field.name: [] for field in schema}
+71 |
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+  --> quant_core_ingestion/storage/arrow_buffer_pool.py:76:17
+   |
+74 |                 columns_data[field.name].append(row.get(field.name))
+75 |
+76 |         arrays: List[pa.Array] = []
+   |                 ^^^^
+77 |         for field in schema:
+78 |             col_array = pa.array(
+   |
+help: Replace with `list`
+   |
+75 |
+   -         arrays: List[pa.Array] = []
+76 +         arrays: list[pa.Array] = []
+77 |         for field in schema:
+   |
+
+UP006 [*] Use `list` instead of `List` for type annotation
+   --> quant_core_ingestion/storage/arrow_buffer_pool.py:107:18
+    |
+106 |         dicts = [m.to_arrow_dictionary() for m in models]
+107 |         batches: List[pa.RecordBatch] = []
+    |                  ^^^^
+108 |
+109 |         # Subdiviser en chunks optimisés pour la résidence dans le cache L3 CPU
+    |
+help: Replace with `list`
+    |
+106 |         dicts = [m.to_arrow_dictionary() for m in models]
+    -         batches: List[pa.RecordBatch] = []
+107 +         batches: list[pa.RecordBatch] = []
+108 |
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/analysis/piotroski_scorer.py:153:16
+    |
+151 |             print("=======================================================\n")
+152 |
+153 |         except Exception as e:
+    |                ^^^^^^^^^
+154 |             print(f"Erreur d'exécution : {e}")
+155 |         finally:
+    |
+
+TRY004 Prefer `TypeError` exception for invalid type
+   --> src/analysis/purged_cv.py:108:13
+    |
+107 |           if not isinstance(time_index, pd.DatetimeIndex):
+108 | /             raise ValueError(
+109 | |                 "Les donnees doivent posseder un DatetimeIndex pour effectuer la purge."
+110 | |             )
+    | |_____________^
+111 |
+112 |           if self.samples_info_sets is None:
+    |
+
+DTZ005 `datetime.datetime.now()` called without a `tz` argument
+   --> src/core/abstract_collector.py:119:23
+    |
+117 |         payload = FinancialDataPayload(
+118 |             ticker=ticker,
+119 |             timestamp=datetime.now(),
+    |                       ^^^^^^^^^^^^^^
+120 |             data_type="OHLCV",
+121 |             metrics=simulated_metrics,
+    |
+help: Pass a `datetime.timezone` object to the `tz` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+   --> src/core/abstract_collector.py:148:24
+    |
+146 |         results: list[FinancialDataPayload] = collector.fetch_data(
+147 |             ticker="AAPL",
+148 |             start_date=datetime(2026, 1, 1),
+    |                        ^^^^^^^^^^^^^^^^^^^^
+149 |             end_date=datetime(2026, 6, 1),
+150 |         )
+    |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+   --> src/core/abstract_collector.py:149:22
+    |
+147 |             ticker="AAPL",
+148 |             start_date=datetime(2026, 1, 1),
+149 |             end_date=datetime(2026, 6, 1),
+    |                      ^^^^^^^^^^^^^^^^^^^^
+150 |         )
+151 |         for data in results:
+    |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+PYI034 `__aenter__` methods in classes like `AsyncRateLimiter` usually return `self` at runtime
+  --> src/core/async_limiter.py:41:15
+   |
+39 |         self.request_timestamps: list[float] = []
+40 |
+41 |     async def __aenter__(self) -> "AsyncRateLimiter":
+   |               ^^^^^^^^^^
+42 |         await self.semaphore.acquire()
+43 |         current_time = time.time()
+   |
+help: Use `Self` as return type
+
+DTZ005 `datetime.datetime.now()` called without a `tz` argument
+   --> src/core/async_limiter.py:119:27
+    |
+117 |             payload = FinancialDataPayload(
+118 |                 ticker=ticker,
+119 |                 timestamp=datetime.now(),
+    |                           ^^^^^^^^^^^^^^
+120 |                 data_type="OHLCV_ASYNC",
+121 |                 metrics=simulated_metrics,
+    |
+help: Pass a `datetime.timezone` object to the `tz` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+   --> src/core/data_processor.py:169:17
+    |
+168 |     simulated_payloads: list[FinancialDataPayload] = []
+169 |     base_date = datetime(2026, 1, 1)
+    |                 ^^^^^^^^^^^^^^^^^^^^
+170 |
+171 |     tickers = ["AAPL", "MSFT", "GOOG", "NVDA", "AMZN"]
+    |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+TRY201 Use `raise` without specifying exception name
+  --> src/core/db_manager.py:48:23
+   |
+46 |                     f"Impossible de se connecter à PostgreSQL via le DSN fourni : {e!s}"
+47 |                 )
+48 |                 raise e
+   |                       ^
+49 |         return self._pool
+   |
+help: Remove exception name
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/core/db_manager.py:175:16
+    |
+173 |             print("-" * 50)
+174 |
+175 |         except Exception as e:
+    |                ^^^^^^^^^
+176 |             print(
+177 |                 f"\n[ERREUR] Impossible de valider le schéma de base de données : {e!s}"
+    |
+
+F841 Local variable `entity_name` is assigned to but never used
+  --> src/core/etl_fundamentals.py:68:13
+   |
+66 |             cik_raw = str(filings_history.get("cik", "")).zfill(10)
+67 |
+68 |             entity_name = filings_history.get("entityName", "Unknown")
+   |             ^^^^^^^^^^^
+69 |
+70 |             accession_number = f"SEC-{cik_raw}-{form_type}-2026"
+   |
+help: Remove assignment to unused variable `entity_name`
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src/core/etl_fundamentals.py:82:16
+   |
+80 |             )
+81 |
+82 |         except Exception as e:
+   |                ^^^^^^^^^
+83 |             logger.error(
+84 |                 f"Erreur lors de la transformation des structures comptables "
+   |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> src/core/etl_fundamentals.py:113:13
+    |
+112 |           try:
+113 | /             async with pool.acquire() as connection:
+114 | |                 async with connection.transaction():
+    | |____________________________________________________^
+115 |
+116 |                       await connection.execute(
+    |
+help: Combine `with` statements
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/core/etl_fundamentals.py:132:16
+    |
+130 |             return True
+131 |
+132 |         except Exception as e:
+    |                ^^^^^^^^^
+133 |             logger.error(f"Échec critique du chargement JSONB pour {ticker} : {e}")
+134 |             return False
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> src/core/etl_prices.py:86:13
+   |
+85 |           try:
+86 | /             async with pool.acquire() as connection:
+87 | |                 async with connection.transaction():
+   | |____________________________________________________^
+88 |                       # Utilisation de executemany de asyncpg pour un transfert d'octets ultra-rapide
+89 |                       await connection.executemany(insert_query, records_to_insert)
+   |
+help: Combine `with` statements
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src/core/etl_prices.py:95:16
+   |
+93 |             )
+94 |             return True
+95 |         except Exception as e:
+   |                ^^^^^^^^^
+96 |             logger.error(
+97 |                 f"Échec critique du chargement (LOAD) en base de données pour {ticker} : {e!s}"
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/core/fundamental_parser.py:122:16
+    |
+120 |         try:
+121 |             return float(value)
+122 |         except Exception:
+    |                ^^^^^^^^^
+123 |             return 0.0
+    |
+
+SIM103 Return the condition `entry.get("form") == "10-K"` directly
+   --> src/core/fundamental_parser.py:135:9
+    |
+133 |               return False
+134 |
+135 | /         if entry.get("form") != "10-K":
+136 | |             return False
+137 | |
+138 | |         return True
+    | |___________________^
+139 |           ########################################################################
+    |
+help: Replace with `return entry.get("form") == "10-K"`
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/core/fundamental_parser.py:217:16
+    |
+215 |                 return payload
+216 |             return None
+217 |         except Exception as e:
+    |                ^^^^^^^^^
+218 |             logger.error(f"Erreur lors du chargement du payload pour {ticker} : {e}")
+219 |             return None
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src/core/news_scraper.py:72:20
+   |
+70 |                 return html_content
+71 |
+72 |             except Exception as e:
+   |                    ^^^^^^^^^
+73 |                 logger.error(
+74 |                     f"Erreur Playwright lors du chargement de l'URL {url} : {e!s}"
+   |
+
+F841 Local variable `revenues` is assigned to but never used
+  --> src/core/quality_metrics.py:77:9
+   |
+75 |         ebit = metrics.get("operating_income", 0.0)
+76 |         net_income = metrics.get("net_income", 0.0)
+77 |         revenues = metrics.get("revenues", 0.0)
+   |         ^^^^^^^^
+78 |         total_assets = metrics.get("total_assets", 0.0)
+79 |         total_liabilities = metrics.get("total_liabilities", 0.0)
+   |
+help: Remove assignment to unused variable `revenues`
+
+F841 Local variable `market_cap` is assigned to but never used
+   --> src/core/quality_metrics.py:118:9
+    |
+116 |         wacc = 0.08
+117 |
+118 |         market_cap = await self._get_market_cap(ticker, target_year)
+    |         ^^^^^^^^^^
+119 |
+120 |         # Calcul de l'Economic Value Added (EVA)
+    |
+help: Remove assignment to unused variable `market_cap`
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src/core/sec_collector.py:64:20
+   |
+62 |                 )
+63 |                 return True
+64 |             except Exception as e:
+   |                    ^^^^^^^^^
+65 |                 logger.error(
+66 |                     f"Échec de l'initialisation du référentiel CIK SEC : {e!s}"
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src/core/sec_collector.py:92:20
+   |
+90 |                 response.raise_for_status()
+91 |                 return response.json()
+92 |             except Exception as e:
+   |                    ^^^^^^^^^
+93 |                 logger.error(f"Erreur Submissions pour {ticker} : {e!s}")
+94 |                 return None
+   |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> src/core/sec_collector.py:108:9
+    |
+106 |           logger.info(f"Téléchargement des Company Facts SEC pour {ticker.upper()}...")
+107 |
+108 | /         async with httpx.AsyncClient() as client:
+109 | |             async with self.rate_limiter:
+    | |_________________________________________^
+110 |                   try:
+111 |                       response = await client.get(url, headers=self.headers)
+    |
+help: Combine `with` statements
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/core/sec_collector.py:122:24
+    |
+120 |                     )
+121 |                     return None
+122 |                 except Exception as exc:
+    |                        ^^^^^^^^^
+123 |                     logger.error(
+124 |                         f"Erreur inattendue lors de la récupération des faits de {ticker} : {exc}"
+    |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+  --> src/core/yahoo_collector.py:53:9
+   |
+51 |           )
+52 |
+53 | /         async with httpx.AsyncClient() as client:
+54 | |             async with self.rate_limiter:
+   | |_________________________________________^
+55 |                   try:
+56 |                       response = await client.get(
+   |
+help: Combine `with` statements
+
+DTZ006 `datetime.datetime.fromtimestamp()` called without a `tz` argument
+  --> src/core/yahoo_collector.py:95:36
+   |
+93 |                             continue
+94 |
+95 |                         date_obj = datetime.fromtimestamp(ts)
+   |                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+96 |
+97 |                         # Assemblage du dictionnaire de métadonnées de prix
+   |
+help: Pass a `datetime.timezone` object to the `tz` parameter
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/core/yahoo_collector.py:124:24
+    |
+122 |                         f"Erreur HTTP lors du téléchargement de {ticker} : {exc.response.status_code}"
+123 |                     )
+124 |                 except Exception as exc:
+    |                        ^^^^^^^^^
+125 |                     logger.error(
+126 |                         f"Échec critique de la récupération des prix de {ticker} : {exc!s}"
+    |
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+  --> src/data_providers/pipeline.py:48:22
+   |
+47 |         # 2. Données de prix (sur une fenêtre de 5 jours ouvrés)
+48 |         start_date = datetime(2026, 7, 1)
+   |                      ^^^^^^^^^^^^^^^^^^^^
+49 |         end_date = datetime(2026, 7, 8)
+   |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+  --> src/data_providers/pipeline.py:49:20
+   |
+47 |         # 2. Données de prix (sur une fenêtre de 5 jours ouvrés)
+48 |         start_date = datetime(2026, 7, 1)
+49 |         end_date = datetime(2026, 7, 8)
+   |                    ^^^^^^^^^^^^^^^^^^^^
+50 |
+51 |         prices = self.provider.get_historical_prices(ticker, start_date, end_date)
+   |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+UP022 Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> src/database/backup_manager.py:90:13
+   |
+89 |           try:
+90 | /             subprocess.run(
+91 | |                 cmd,
+92 | |                 env=env,
+93 | |                 stdout=subprocess.PIPE,
+94 | |                 stderr=subprocess.PIPE,
+95 | |                 text=True,
+96 | |                 check=True,
+97 | |             )
+   | |_____________^
+98 |
+99 |               if output_filepath.exists() and output_filepath.stat().st_size > 0:
+   |
+help: Replace with `capture_output` keyword argument
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/database/backup_manager.py:123:16
+    |
+121 |             return False
+122 |
+123 |         except Exception as e:
+    |                ^^^^^^^^^
+124 |             logger.error(f"Erreur inconnue lors du backup : {e}")
+125 |             return False
+    |
+
+C414 Unnecessary `list()` call within `sorted()`
+   --> src/database/backup_manager.py:134:31
+    |
+132 |           logger.info("Application de la politique de rotation des sauvegardes...")
+133 |
+134 |           backups: list[Path] = sorted(
+    |  _______________________________^
+135 | |             list(self.backup_dir.glob(f"backup_{self.database}_*.dump")),
+136 | |             key=lambda x: x.stat().st_mtime,
+137 | |         )
+    | |_________^
+138 |
+139 |           if len(backups) > self.retention_limit:
+    |
+help: Remove the inner `list()` call
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/database/backup_manager.py:148:24
+    |
+146 |                         f"Ancien fichier de sauvegarde supprimé par rotation : {file_path.name}"
+147 |                     )
+148 |                 except Exception as e:
+    |                        ^^^^^^^^^
+149 |                     logger.error(
+150 |                         f"Impossible de supprimer le fichier {file_path.name} : {e}"
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src/database/db_test.py:81:16
+   |
+79 |             )
+80 |             return False
+81 |         except Exception as e:
+   |                ^^^^^^^^^
+82 |             logger.error(
+83 |                 f"Une erreur inattendue est survenue lors de la connexion : {e}"
+   |
+
+UP022 Prefer `capture_output` over sending `stdout` and `stderr` to `PIPE`
+  --> src/database/restore_manager.py:83:13
+   |
+81 |           try:
+82 |
+83 | /             subprocess.run(
+84 | |                 cmd,
+85 | |                 env=env,
+86 | |                 check=True,
+87 | |                 stdout=subprocess.PIPE,
+88 | |                 stderr=subprocess.PIPE,
+89 | |                 text=True,
+90 | |             )
+   | |_____________^
+91 |
+92 |               logger.info("Restauration terminée avec succès.")
+   |
+help: Replace with `capture_output` keyword argument
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/database/restore_manager.py:107:16
+    |
+105 |             return False
+106 |
+107 |         except Exception as e:
+    |                ^^^^^^^^^
+108 |
+109 |             logger.error(f"Erreur inconnue : {e}")
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> src/services/market_data.py:49:16
+   |
+47 |             )
+48 |             return None
+49 |         except Exception as e:
+   |                ^^^^^^^^^
+50 |             logger.error(
+51 |                 f"Erreur lors de la récupération du prix historique pour {ticker} : {e!s}"
+   |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/services/market_data.py:110:16
+    |
+108 |             print("=======================================================\n")
+109 |
+110 |         except Exception as e:
+    |                ^^^^^^^^^
+111 |             print(f"Erreur d'exécution : {e}")
+112 |         finally:
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+   --> src/utils/test_db_connection.py:111:16
+    |
+109 |             return True
+110 |
+111 |         except Exception as error:
+    |                ^^^^^^^^^
+112 |             logger.error(f"Erreur : {error}")
+    |
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+  --> tests/test_core_engine.py:29:13
+   |
+27 |         FinancialDataPayload(
+28 |             "AAPL",
+29 |             datetime(2026, 1, 1),
+   |             ^^^^^^^^^^^^^^^^^^^^
+30 |             "OHLCV",
+31 |             {"open": 100.0, "high": 105.0, "low": 95.0, "close": 102.0, "volume": 1000},
+   |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+  --> tests/test_core_engine.py:35:13
+   |
+33 |         FinancialDataPayload(
+34 |             "AAPL",
+35 |             datetime(2026, 1, 2),
+   |             ^^^^^^^^^^^^^^^^^^^^
+36 |             "OHLCV",
+37 |             {
+   |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+  --> tests/test_core_engine.py:47:13
+   |
+45 |         FinancialDataPayload(
+46 |             "AAPL",
+47 |             datetime(2026, 1, 3),
+   |             ^^^^^^^^^^^^^^^^^^^^
+48 |             "OHLCV",
+49 |             {
+   |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+  --> tests/test_core_engine.py:59:13
+   |
+57 |         FinancialDataPayload(
+58 |             "AAPL",
+59 |             datetime(2026, 1, 4),
+   |             ^^^^^^^^^^^^^^^^^^^^
+60 |             "OHLCV",
+61 |             {
+   |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+DTZ001 `datetime.datetime()` called without a `tzinfo` argument
+  --> tests/test_core_engine.py:71:13
+   |
+69 |         FinancialDataPayload(
+70 |             "AAPL",
+71 |             datetime(2026, 1, 5),
+   |             ^^^^^^^^^^^^^^^^^^^^
+72 |             "OHLCV",
+73 |             {
+   |
+help: Pass a `datetime.timezone` object to the `tzinfo` parameter
+
+Found 84 errors.
+[*] 28 fixable with the `--fix` option (11 hidden fixes can be enabled with the `--unsafe-fixes` option).
